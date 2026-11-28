@@ -4,9 +4,16 @@
     python3 Visualization/make_svg.py
 
 The picture is an animated SVG without scripts. It shows the configurations `A` and `B` of `Showcase.lean`
-side by side, each in a stereographic projection of the three-sphere to three-dimensional space. A great
-circle becomes a circle and a great two-sphere becomes a sphere. The projection changes the distances, so
-the tetrahedron and the triangles do not look regular.
+in two columns. Each column contains a stereographic projection of the three-sphere to three-dimensional
+space, which rotates, and below it two small pictures, which do not move. The header gives the minimal
+energy, and a note at the bottom says what the projection shows and what it changes.
+
+The projection maps a great circle to a circle and a great two-sphere to a sphere, so it shows how the two
+parts of a configuration lie to each other. It changes the distances: the tetrahedron and the triangles do
+not look regular, and the two points of the pair do not look antipodal. The small pictures therefore show the
+parts as they are, each in the plane or in the three-dimensional space in which it lies: the pair as the two
+ends of a diameter of a great circle, the tetrahedron in its two-sphere in a projection without perspective,
+and each triangle in its great circle.
 
 Left, `A`: the centre of the projection is the point `P = (-1, -1, -1, √3) / √6`, which has the same distance
 from the point `(0, 0, 0, 1)` of the pair and from the great two-sphere `x₄ = 0` of the tetrahedron. Then this
@@ -127,18 +134,23 @@ def angle_of(i):
 
 
 # ---- the picture ----------------------------------------------------------------------------------
-W, HEIGHT = 840, 480
-UNIT = 62.0                              # the length of a unit in the picture
-# a view: the place of the origin in the picture, and the elevation of the camera; the lowest points of the two
-# pictures have the same height
-VIEW_A = (210, 254.6, math.radians(45))
-VIEW_B = (630, 238, math.radians(13))
+W, HEIGHT = 840, 620
+LEFT = (44, 436)                         # the left edges of the two columns, of A and of B
+ROWS = (453, 515)                        # the heights of the two rows of the legend
+UNIT = 54.0                              # the length of a unit in the two projections
+# a view: the place of the origin in the picture, the elevation of the camera and the length of a unit; the
+# lowest points of the two projections have the same height
+VIEW_A = (LEFT[0] + 180, 280.8, math.radians(45), UNIT)
+VIEW_B = (LEFT[1] + 180, 266.4, math.radians(13), UNIT)
 STEP = math.radians(5)                   # the rotation between two stored positions
 SPEED = math.radians(7.5)                # the rotation in a second
 TURN_A, TURN_B = 2 * math.pi / 3, math.pi    # the stored turns
 START_A, START_B = math.radians(50), math.radians(22.5)    # the rotations of the first picture
-BALL = 7.0                               # the radius of a point in the picture
+BALL = 6.0                               # the radius of a point in a projection
 KAPPA = 4 / 3 * (math.sqrt(2) - 1)       # the control points of a quarter of a circle
+ICON, DOT = 24.0, 4.4                    # the radius of the circle and of a point in a small picture
+# the small picture of the tetrahedron: the elevation of the camera and the rotation about the axis
+SOLID = (math.radians(25), math.radians(100))
 
 PAGE, INK, INK2, MUTED = "#f9f9f7", "#0b0b0b", "#52514e", "#6f6e69"
 BLUE, GREEN = "#2a78d6", "#149a6b"
@@ -159,8 +171,13 @@ def turn(v, theta):
 
 def screen(view, right, depth, height):
     """The place in the picture of a point; the projection has no perspective."""
-    cx, cy, elev = view
-    return cx + UNIT * right, cy - UNIT * (height * math.cos(elev) - depth * math.sin(elev))
+    cx, cy, elev, scale = view
+    return cx + scale * right, cy - scale * (height * math.cos(elev) - depth * math.sin(elev))
+
+
+def towards(view, right, depth, height):
+    """The component of a vector towards the camera, in units."""
+    return depth * math.cos(view[2]) + height * math.sin(view[2])
 
 
 def num(x, digits=1):
@@ -252,17 +269,11 @@ def edge(i, j):
     return c, r, e1, e2, end
 
 
-def towards(v, theta):
-    """The component of a vector towards the camera of A, after the rotation by `theta`."""
-    _, depth, height = turn(v, theta)
-    return depth * math.cos(VIEW_A[2]) + height * math.sin(VIEW_A[2])
-
-
 def place_a(q, theta):
     """The place of a point of A, and its depth in units of the radius: positive in front of the centre of the
     sphere. A point of the sphere has a positive depth on the near side, which the camera sees, and a negative
     depth on the far side."""
-    return (*screen(VIEW_A, *turn(q, theta)), towards(minus(q, SPHERE), theta) / RADIUS)
+    return (*screen(VIEW_A, *turn(q, theta)), towards(VIEW_A, *turn(minus(q, SPHERE), theta)) / RADIUS)
 
 
 def edge_points(e, theta):
@@ -290,7 +301,7 @@ def edge_length(e, theta, t, steps=64):
     Simpson."""
     c, r, e1, e2, end = e
     # the pictures of the two vectors of the plane of the circle: a view with the origin at the place (0, 0)
-    (ux, uy), (vx, vy) = (screen((0, 0, VIEW_A[2]), *turn(x, theta)) for x in (e1, e2))
+    (ux, uy), (vx, vy) = (screen((0, 0, *VIEW_A[2:]), *turn(x, theta)) for x in (e1, e2))
     speed = [r * math.hypot(-math.sin(x) * ux + math.cos(x) * vx, -math.sin(x) * uy + math.cos(x) * vy)
              for x in (t * k / steps for k in range(steps + 1))]
     return t / steps / 3 * (speed[0] + speed[-1] + 4 * sum(speed[1:-1:2]) + 2 * sum(speed[2:-1:2]))
@@ -309,9 +320,9 @@ def near_parts(e):
     c, r, e1, e2, end = e
     arcs, t0 = [], 0.0
     for th in THETAS_A:
-        a, b, s = towards(minus(c, SPHERE), th), r * towards(e1, th), r * towards(e2, th)
+        a, b, s = (towards(VIEW_A, *turn(v, th)) for v in (minus(c, SPHERE), e1, e2))
         t0 += math.remainder(math.atan2(s, b) - t0, 2 * math.pi)    # the angle of the nearest point, without jumps
-        arcs.append((t0, math.acos(max(-1.0, min(1.0, -a / math.hypot(b, s))))))
+        arcs.append((t0, math.acos(max(-1.0, min(1.0, -a / (r * math.hypot(b, s)))))))
 
     def part(t0, w, k):
         return [min(end, max(0.0, t0 + 2 * math.pi * k + sign * w)) for sign in (-1, 1)]
@@ -351,7 +362,7 @@ def side(name, sign):
 
 
 def body_a():
-    """The picture of A, from the farthest layer to the nearest: the sphere, its far side, its inside, its
+    """The projection of A, from the farthest layer to the nearest: the sphere, its far side, its inside, its
     near side, and what lies above it. An edge is drawn twice: completely in the colours of the far side, and
     over it in the colours of the near side with a pattern of dashes that only shows its near part."""
     far, near = "", ""
@@ -374,10 +385,10 @@ def body_a():
         near_balls.append(switched(moving, lambda t: depth(t) > 0, events, DUR_A))
     x, y = screen(VIEW_A, *SPHERE)
     outer, inner, top = (place_a(q, 0.0) for q in IMAGE_A[:3])
-    line = f'x1="{num(x)}" x2="{num(x)}" stroke="{BLUE}" stroke-width="1.6" stroke-opacity=".55"'
+    line = f'x1="{num(x)}" x2="{num(x)}" stroke="{BLUE}" stroke-width="1.4" stroke-opacity=".55"'
     parts = [
         f'<circle cx="{num(x)}" cy="{num(y)}" r="{num(UNIT * RADIUS)}" fill="url(#sphere)" stroke="{GREEN}" '
-        'stroke-width="1.4" stroke-opacity=".4"/>',
+        'stroke-width="1.3" stroke-opacity=".4"/>',
         f'<g stroke="url(#far)">{far}</g>', *far_balls,
         f'<line {line} y1="{num(inner[1])}" y2="{num(top[1])}"/>', still(0, *inner),
         f'<g stroke="url(#near)" stroke-linecap="butt">{near}</g>', *near_balls,
@@ -399,8 +410,8 @@ def near_set(pattern):
 
 
 def check_loop_a():
-    """After 120 degrees the picture of A is the first picture: every point and every edge stands where its
-    partner stood."""
+    """After 120 degrees the projection of A is the first picture: every point and every edge stands where
+    its partner stood."""
     first, last = THETAS_A[0], THETAS_A[-1]
     for i in range(N):
         assert math.dist(place_a(IMAGE_A[i], last), place_a(IMAGE_A[PARTNER_A[i]], first)) < 1e-9
@@ -473,7 +484,7 @@ def axis_point(c):
 
 
 def body_b():
-    """The picture of B, from the farthest layer to the nearest."""
+    """The projection of B, from the farthest layer to the nearest."""
     halves = [half_path(h) + "".join(ball(CIRCLE[i], [place_b(CIRCLE[i], angle_of(i), th) for th in THETAS_B], DUR_B)
                                      for i in range(N) if i not in AXIS_POINT and half_of(i) == HALVES[h])
               for h in range(4)]
@@ -489,8 +500,8 @@ def body_b():
 
 
 def check_loop_b():
-    """After 180 degrees the picture of B is the first picture: every half and every point stands where its
-    partner stood."""
+    """After 180 degrees the projection of B is the first picture: every half and every point stands where
+    its partner stood."""
     first, last = THETAS_B[0], THETAS_B[-1]
     for h, (c, side) in enumerate(HALVES):
         g = HALVES.index((c, -side))
@@ -505,6 +516,71 @@ def check_loop_b():
                                                          place_b(CIRCLE[j], angle_of(j), first)))
 
 
+# ---- the small pictures: the parts as they are ----------------------------------------------------
+def ring(cx, cy, c, fill="none"):
+    """The circle of a small picture: a great circle, or the outline of a two-sphere."""
+    return (f'<circle cx="{num(cx)}" cy="{num(cy)}" r="{num(ICON)}" fill="{fill}" stroke="{COLOR[c]}" '
+            'stroke-width="1.6" stroke-opacity=".45"/>')
+
+
+def dots(c, places):
+    """The points of a small picture."""
+    return "".join(f'<circle cx="{num(x)}" cy="{num(y)}" r="{num(DOT)}" fill="url(#{GRAD[c]})"/>' for x, y in places)
+
+
+def flat(cx, cy, c, points):
+    """A part that lies on a great circle, in the plane of this circle: `points` are the coordinates of its
+    points in this plane, and the first coordinate points upwards. The points form a regular polygon: three
+    of them an equilateral triangle, two of them a diameter."""
+    places = [(cx + ICON * v, cy - ICON * u) for u, v in points]
+    assert all(abs(math.dist(p, (cx, cy)) - ICON) < 1e-9 for p in places)
+    assert all(abs(math.dist(p, q) - 2 * ICON * math.sin(math.pi / len(places))) < 1e-9
+               for p, q in zip(places, places[1:] + places[:1]))
+    polygon = " ".join(f"{num(x)},{num(y)}" for x, y in places)
+    return (ring(cx, cy, c)
+            + f'<polygon points="{polygon}" fill="{COLOR[c]}" fill-opacity=".07" stroke="{COLOR[c]}" '
+            'stroke-width="1.2" stroke-opacity=".7" stroke-linejoin="round"/>' + dots(c, places))
+
+
+def solid(cx, cy):
+    """The tetrahedron of A in the unit sphere of the three-dimensional space in which it lies, in a
+    projection without perspective: the outline of the sphere is the circle. The vertex A[2] points upwards, as
+    in the stereographic projection. The face opposite to a vertex is turned towards the camera if this vertex
+    lies behind the centre, and an edge is hidden if both faces at it are turned away."""
+    view = (cx, cy, SOLID[0], ICON)
+    frame = (FRAME_A[0], FRAME_A[1], A[2])
+    assert all(abs(dot(u, v) - (u is v)) < 1e-12 for u in frame for v in frame)
+    vertices = [turn(tuple(dot(p, w) for w in frame), SOLID[1]) for p in A[2:]]
+    assert all(abs(math.dist(p, q) - math.sqrt(8 / 3)) < 1e-12 for p in vertices for q in vertices if p is not q)
+    places = [screen(view, *q) for q in vertices]
+    behind = [towards(view, *q) < 0 for q in vertices]
+    pairs = [(i, j) for i in range(4) for j in range(i + 1, 4)]
+    hidden = [(i, j) for i, j in pairs if not any(behind[k] for k in range(4) if k not in (i, j))]
+    assert len(hidden) == 1 and sum(behind) == 2
+
+    def lines(edges):
+        return "".join(f"M{num(places[i][0])} {num(places[i][1])}L{num(places[j][0])} {num(places[j][1])}"
+                       for i, j in edges)
+
+    faces = "".join("M" + "L".join(f"{num(x)} {num(y)}" for k, (x, y) in enumerate(places) if k != v) + "Z"
+                    for v in range(4) if behind[v])
+    return (ring(cx, cy, 1, "url(#sphere)")
+            + f'<g fill="none" stroke="{GREEN}" stroke-width="1.2" stroke-linecap="round">'
+            f'<path d="{lines(hidden)}" stroke-opacity=".3"/>'
+            f'<path d="{faces}" fill="{GREEN}" fill-opacity=".07" stroke="none"/>'
+            f'<path d="{lines([e for e in pairs if e not in hidden])}" stroke-opacity=".7"/></g>'
+            + dots(1, places))
+
+
+def row(column, line, first, second, picture, *part):
+    """A row of the legend: a small picture, which shows a part of a configuration as it is, and two lines of
+    text. The stereographic projection does not show this."""
+    x, y = LEFT[column], ROWS[line]
+    return (picture(x + ICON + 2, y, *part)
+            + f'<text x="{x + 2 * ICON + 18:g}" y="{y - 3}" font-size="14" fill="{INK2}">{first}</text>'
+            f'<text x="{x + 2 * ICON + 18:g}" y="{y + 15}" font-size="12.5" fill="{MUTED}">{second}</text>')
+
+
 # ---- the file -------------------------------------------------------------------------------------
 def gradient(name, color, haze=0.0):
     stops = [(0, mix(color, "#ffffff", 0.62)), (.45, color), (1, mix(color, "#000000", 0.38))]
@@ -513,29 +589,32 @@ def gradient(name, color, haze=0.0):
             + "</radialGradient>")
 
 
-def label(cx, letter, first, second):
-    """The two lines of text below a picture."""
-    return (f'<text x="{cx}" y="{HEIGHT - 42}" font-size="14.5" fill="{INK2}">'
-            f'<tspan font-weight="600" fill="{INK}">{letter}:</tspan> {first}</text>'
-            f'<text x="{cx}" y="{HEIGHT - 22}" font-size="12.5" fill="{MUTED}">{second}</text>')
+def heading(column, first, second):
+    """The two lines of the heading of a column."""
+    x = LEFT[column]
+    return (f'<text font-size="15.5" font-weight="600" fill="{INK}" letter-spacing="-.2">'
+            f'<tspan x="{x}" y="101">{first}</tspan><tspan x="{x}" y="120">{second}</tspan></text>')
 
 
 def svg():
     font = "Inter,system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif"
-    ground = screen(VIEW_B, 0.0, 0.0, -1 - RADIUS)[1] + 21
+    ground = screen(VIEW_B, 0.0, 0.0, -1 - RADIUS)[1] + 16
+    left, right = LEFT[0], W - LEFT[0]
     parts = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {HEIGHT}" width="{W}" height="{HEIGHT}" '
         f'font-family="{font}" role="img" aria-labelledby="t d">',
-        '<title id="t">The two minimizers for 6 points on the three-sphere: an antipodal pair with a regular '
-        'tetrahedron, and two orthogonal equilateral triangles</title>',
-        '<desc id="d">Two configurations of six points on the unit sphere of four-dimensional space, each in a '
-        'stereographic projection that rotates about a vertical axis. Left, A: an antipodal pair and a regular '
-        'tetrahedron. The tetrahedron lies on a great two-sphere, which appears as a sphere, and its six edges '
-        'appear as arcs on this sphere. The two points of the pair lie on the axis, one inside the sphere and '
-        'one above it. Right, B: two equilateral triangles on two orthogonal great circles, which appear as two '
-        'linked circles with three points each. The projection changes the distances, so the tetrahedron and '
-        f'the triangles do not look regular. Both configurations have the harmonic energy {ENERGY}, the minimum '
-        'for 6 points.</desc>',
+        '<title id="t">The two minimizers for 6 points on the three-sphere: an antipodal pair with an orthogonal '
+        'regular tetrahedron, and two orthogonal equilateral triangles</title>',
+        '<desc id="d">Two configurations of six points on the unit sphere of four-dimensional space. A, on the '
+        'left: an antipodal pair and a regular tetrahedron on the orthogonal great two-sphere. B, on the right: '
+        'two equilateral triangles on two orthogonal great circles. At the top each configuration is shown in a '
+        'stereographic projection, which rotates about a vertical axis. In A the two-sphere of the tetrahedron '
+        'appears as a sphere and the six edges of the tetrahedron as arcs on it; the two points of the pair lie '
+        'on the axis, one inside the sphere and one above it. In B the two great circles appear as two linked '
+        'circles with three points each. The projection changes the distances, so below it the parts are drawn '
+        'as they are: the pair as the two ends of a diameter of a circle, the regular tetrahedron in a sphere, '
+        f'and each equilateral triangle in its circle. Both configurations have the harmonic energy {ENERGY}, '
+        'the minimum for 6 points.</desc>',
         "<defs>",
         gradient("b", BLUE), gradient("g", GREEN), gradient("bf", BLUE, 0.5), gradient("gf", GREEN, 0.5),
         side("near", 1), side("far", -1),
@@ -548,19 +627,36 @@ def svg():
         "</defs>",
         f'<rect x=".5" y=".5" width="{W - 1}" height="{HEIGHT - 1}" rx="14" fill="{PAGE}" stroke="{INK}" '
         'stroke-opacity=".1"/>',
-        *(f'<ellipse cx="{view[0]}" cy="{num(ground)}" rx="{round(UNIT * 1.2)}" ry="10" fill="url(#shadow)"/>'
+        # the header: what the picture is about, and the minimal energy
+        f'<text x="{left}" y="36" font-size="13" fill="{MUTED}">Harmonic energy of 6 points on S³</text>',
+        f'<text x="{left}" y="63" font-size="23" font-weight="600" fill="{INK}" letter-spacing="-.35">'
+        'The two minimizers</text>',
+        f'<g text-anchor="end"><text x="{right}" y="36" font-size="12" fill="{MUTED}">Minimal harmonic energy</text>'
+        f'<text x="{right}" y="64" font-size="27" font-weight="600" fill="{INK}" letter-spacing="-.5">{ENERGY}</text>'
+        '</g>',
+        f'<line x1="{left}" y1="77" x2="{right}" y2="77" stroke="{INK}" stroke-opacity=".1"/>',
+        heading(0, "A: antipodal pair", "with orthogonal regular tetrahedron"),
+        heading(1, "B: two orthogonal", "equilateral triangles"),
+        # the two projections
+        *(f'<ellipse cx="{view[0]}" cy="{num(ground)}" rx="{round(UNIT * 1.2)}" ry="9" fill="url(#shadow)"/>'
           for view in (VIEW_A, VIEW_B)),
-        '<g fill="none" stroke-width="3" stroke-linecap="round">',
+        '<g fill="none" stroke-width="2.6" stroke-linecap="round">',
         *body_a(), *body_b(), "</g>",
-        f'<g text-anchor="middle"><text x="{W // 2}" y="46" font-size="21" font-weight="600" fill="{INK}" '
-        f'letter-spacing="-.3">The two minimizers for 6 points on S³, energy {ENERGY}</text>',
-        f'<text x="{W // 2}" y="68" font-size="13" fill="{MUTED}">Each in a stereographic projection of S³, '
-        'which changes the distances.</text>',
-        label(VIEW_A[0], "A", "antipodal pair + regular tetrahedron",
-              "on a great two-sphere, the pair at its poles"),
-        label(VIEW_B[0], "B", "two orthogonal equilateral triangles",
-              "each on a great circle, the two circles linked"),
-        "</g>",
+        # the parts as they are: each one in the plane or in the space in which it lies
+        row(0, 0, "Two points: an antipodal pair", "each at the same distance from the four others",
+            flat, 0, [(p[3], p[0]) for p in A[:2]]),
+        row(0, 1, "Four points: a regular tetrahedron", "on a great two-sphere", solid),
+        row(1, 0, "Three points: an equilateral triangle", "on a great circle",
+            flat, 0, [p[:2] for p in B[:3]]),
+        row(1, 1, "Three points: an equilateral triangle", "on the orthogonal great circle",
+            flat, 1, [p[2:] for p in B[3:]]),
+        f'<text font-size="12.5" fill="{MUTED}">'
+        f'<tspan x="{left}" y="{HEIGHT - 55}">Top: each minimizer in a stereographic projection of S³. '
+        'It shows how the two parts lie to each other:</tspan>'
+        f'<tspan x="{left}" y="{HEIGHT - 38}">the pair on both sides of the sphere of the tetrahedron, '
+        'the two circles linked.</tspan>'
+        f'<tspan x="{left}" y="{HEIGHT - 21}">It changes the distances; the small pictures show the parts '
+        'as they are.</tspan></text>',
         "</svg>",
     ]
     return "\n".join(parts) + "\n"

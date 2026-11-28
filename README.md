@@ -5,7 +5,7 @@ $N=6$ points on the sphere $S^3$. The main theorem says that the minimal energy 
 that there are exactly two minimizers: an antipodal pair together with a regular tetrahedron on the
 orthogonal great two-sphere, and two equilateral triangles on orthogonal great circles.
 
-![The two minimizers for 6 points on the three-sphere, each in a stereographic projection that rotates about a vertical axis: an antipodal pair with a regular tetrahedron on a sphere, and two linked circles with three points each.](Visualization/two-minimizers.svg)
+![The two minimizers of the harmonic energy of 6 points on the three-sphere, with energy 13/2: for each a rotating stereographic projection (an antipodal pair on both sides of the sphere of a regular tetrahedron, and two linked circles with three points each) and below it small pictures of its two parts as they are.](Visualization/two-minimizers.svg)
 
 ## Preliminaries
 
@@ -93,7 +93,7 @@ theorem harmonic_energy_6_points_S3 :
 | [Certificates](Certificates) | The numerical certificates: 63 Lean modules with exact data, the kernel checks and the statements that follow from them; and the data from which they were generated. |
 | [AnalyticArguments](AnalyticArguments) | The proof in the form that Lean verifies (TeX and PDF): the theorem, the statements that Lean takes from the certificates, and the analytic arguments. |
 | [LeanCode](LeanCode) | The Lean code of the verification: statement, checkers, soundness theorems, analytic part. |
-| [Visualization](Visualization) | The animation above, an SVG file of 85 kB, and the program that writes it. |
+| [Visualization](Visualization) | The animation above, an SVG file of 89 kB, and the program that writes it. |
 | [lakefile.toml](lakefile.toml), [lake-manifest.json](lake-manifest.json), [lean-toolchain](lean-toolchain) | The Lake project. They pin Lean 4.33.0 and the revision of Mathlib. |
 
 ## Building
