@@ -1,0 +1,22 @@
+{
+  "challenge_module": "Showcase",
+  "solution_module": "Showcase_WithProofs",
+  "theorem_names": [
+    "Harmonic6S3.harmonic_energy_6_points_S3"
+  ],
+  "definition_names": [
+    "Harmonic6S3.Point",
+    "Harmonic6S3.IsConfiguration",
+    "Harmonic6S3.E",
+    "Harmonic6S3.Congruent",
+    "Harmonic6S3.AreTheMinimizers",
+    "Harmonic6S3.A",
+    "Harmonic6S3.B"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

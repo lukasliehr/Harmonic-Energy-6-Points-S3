@@ -1,0 +1,59 @@
+{
+ "name": "N6_II_2",
+ "sizes": [
+  2,
+  4
+ ],
+ "K": 8,
+ "patterns": {
+  "0,0,1": {
+   "c": "932915396175/1099511627776",
+   "proved": true,
+   "count": 4,
+   "cells": 453,
+   "accepted": 168,
+   "outside": 59,
+   "maxdepth": 26
+  },
+  "0,1,1": {
+   "c": "79602875093/1099511627776",
+   "proved": true,
+   "count": 12,
+   "cells": 487,
+   "accepted": 244,
+   "outside": 0,
+   "maxdepth": 38
+  },
+  "1,1,1": {
+   "c": "615260375387/1099511627776",
+   "proved": true,
+   "count": 4,
+   "cells": 2465,
+   "accepted": 1129,
+   "outside": 104,
+   "maxdepth": 34
+  }
+ },
+ "eta": 1e-07,
+ "identity_proved": true,
+ "cert_sha256": "fe855ba1c5279dbd06cdf9ef8f9de1570d5bd9bc256bbbefa9de9828619c7b94",
+ "intervals": {
+  "0-0": [
+   "-9/10",
+   "-4/5"
+  ],
+  "0-1": [
+   "-9/10",
+   "17/50"
+  ],
+  "1-1": [
+   "-9/10",
+   "17/50"
+  ]
+ },
+ "pen": {},
+ "Estar": "13/2",
+ "bound": "1786984396841/274877906944",
+ "bound_float": 6.501011364311125,
+ "all_proved": true
+}

@@ -1,0 +1,528 @@
+\documentclass[reqno,a4paper,11pt]{amsart}
+
+\addtolength{\hoffset}{-0.6cm}
+\addtolength{\textwidth}{1.2cm}
+
+\numberwithin{equation}{section}
+
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath, amsthm, amssymb}
+\usepackage{mathtools}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\usepackage{booktabs}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+
+\emergencystretch=2em
+\allowdisplaybreaks[1]
+
+\def\R{{\mathbb R}}
+\def\C{{\mathbb C}}
+\def\Z{{\mathbb Z}}
+\def\N{{\mathbb N}}
+\newcommand{\Sph}{\mathbb{S}}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\file}[1]{\nolinkurl{#1}}
+
+\begin{document}
+
+\title[The harmonic energy of six points on the three-sphere]{The minimal harmonic energy of six points\\ on the three-sphere: the arguments of the proof}
+
+\date{November 2026}
+
+\begin{abstract}
+This note accompanies the Lean verification of the minimal harmonic energy of six points on the sphere $\Sph^3$. It states the theorem, the statements that the proof takes from its certificates, and the analytic arguments that lead from these statements to the theorem. All of it is verified in Lean; the note names the theorems of Lean that correspond to its statements.
+\end{abstract}
+
+\maketitle
+
+\section{The theorem}\label{sec:theorem}
+
+A \emph{configuration} is a family $x = (x_0, \dots, x_5)$ of six points of $\R^4$; the labels run from $0$ to $5$, as in Lean. If its points are distinct, then
+$$
+E(x) = \sum_{i<j} \frac{1}{|x_i - x_j|^2}
+$$
+is its \emph{harmonic energy}. Up to a constant factor, the function $x \mapsto |x|^{-2}$ is the fundamental solution of the Laplace equation on $\R^4$. Hence $E(x)$ is the electrostatic energy of six unit charges at the points of $x$. We ask for the configurations of distinct points of the unit sphere $\Sph^3 \subseteq \R^4$ with the least harmonic energy. Throughout, the \emph{energy} of a configuration is its harmonic energy. Let $A = (a_0, \dots, a_5)$ be the configuration that consists of the two points $a_0, a_1 = (0, 0, 0, \pm 1)$ and of the four points
+$$
+\tfrac{1}{\sqrt3} (1, 1, 1, 0), \qquad \tfrac{1}{\sqrt3} (1, -1, -1, 0), \qquad \tfrac{1}{\sqrt3} (-1, 1, -1, 0), \qquad \tfrac{1}{\sqrt3} (-1, -1, 1, 0):
+$$
+an antipodal pair, and a regular tetrahedron on the great two-sphere orthogonal to the pair. Let $B = (b_0, \dots, b_5)$ be the configuration that consists of the three points $(1, 0, 0, 0)$, $(-\tfrac12, \pm \tfrac{\sqrt3}{2}, 0, 0)$ and of the three points $(0, 0, 1, 0)$, $(0, 0, -\tfrac12, \pm \tfrac{\sqrt3}{2})$: two equilateral triangles on two orthogonal great circles.
+
+\begin{theorem}[The minimal harmonic energy of $6$ points on $\Sph^3$]\label{thm:harmonic6}
+The points of $A$ are six distinct points of the unit sphere of $\R^4$, and so are the points of $B$; moreover $E(A) = E(B) = \tfrac{13}{2}$, and there are no orthogonal matrix $U$ and permutation $\sigma$ of $\{0, \dots, 5\}$ with $a_i = U b_{\sigma(i)}$ for all $i$. Let $x_0, \dots, x_5$ be distinct points of the unit sphere of $\R^4$. Then
+$$
+E(x) \geq \frac{13}{2} ,
+$$
+and equality holds if and only if there are an orthogonal matrix $U$ and a permutation $\sigma$ of $\{0, \dots, 5\}$ such that $x_i = U a_{\sigma(i)}$ for all $i$, or such that $x_i = U b_{\sigma(i)}$ for all $i$.
+\end{theorem}
+
+So the least harmonic energy of six points on the three-sphere is $\tfrac{13}{2}$, and up to orthogonal maps and relabelling there are exactly two minimizers.
+
+{\sloppy In Lean the theorem is \lean{Harmonic6S3.harmonic\_energy\_6\_points\_S3}. The file \file{Showcase.lean} states it with Mathlib alone: the Euclidean space $\R^4$ with its norm, finite sums, the square root, linear isometries and permutations. The file \file{Showcase_WithProofs.lean} contains the same statement with its proof. The library states the theorem as the proposition \lean{S3N6.Harmonic6} of the file \file{LeanCode/S3N6/Statement.lean}, with the same definitions under other names: points of the Euclidean space, and linear isometries in the place of orthogonal matrices. The theorem \lean{N6A.harmonic6} is a proof of this proposition. These theorems depend on the three standard axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound} only.\par}
+
+\emph{The structure of the proof.} Let $f(t) = 1/(2-2t)$. For a configuration $x$ of distinct points of $\Sph^3$ we write $t_{ij} = \langle x_i, x_j \rangle$, so that $|x_i - x_j|^2 = 2 - 2 t_{ij}$ and $E(x) = \sum_{i<j} f(t_{ij})$. Let
+$$
+T = \tfrac{17}{50} .
+$$
+A linear programming bound shows that $E(x) \leq \tfrac{13}{2}$ implies $t_{ij} < T$ for all $i \neq j$. The configurations with this property are divided into six cells by their smallest inner product $m = \min_{i \neq j} t_{ij}$: the cell I with $m \geq -\tfrac{7}{10}$, four cells II with $m$ in one of the intervals
+$$
+[-\tfrac{99}{100}, -\tfrac{24}{25}], \qquad [-\tfrac{24}{25}, -\tfrac{9}{10}], \qquad [-\tfrac{9}{10}, -\tfrac{4}{5}], \qquad [-\tfrac{4}{5}, -\tfrac{7}{10}],
+$$
+and the cell III with $m \leq -\tfrac{99}{100}$. For each cell a certificate of a three-point bound is given. In the cells II it shows $E > \tfrac{13}{2}$. The cell I contains the minimizer $B$, and the cell III contains the minimizer $A$. Their certificates bound the energy minus a \emph{penalty}, a nonnegative function of the inner products that vanishes at the minimizer, from below by a number slightly below $\tfrac{13}{2}$. Hence a configuration of these cells with $E \leq \tfrac{13}{2}$ has a small penalty. In the cell III its inner products are then close to those of $A$. In the cell I every inner product is close to $0$ or to $-\tfrac12$, and a lemma on graphs with six edges shows that the inner products are close to those of $B$ after a relabelling. Near each of the two minimizers a local theorem, proved by hand, shows that $E \geq \tfrac{13}{2}$ with equality only for the inner products of the minimizer.
+
+The proof has a computational part and an analytic part. The computational part consists of five statements, (C1) to (C5), each of which is established by certificates: finite data, on which the kernel of Lean evaluates a checker whose soundness is a theorem of Lean, or which enter a proof in Lean directly. Section \ref{sec:computational} contains these statements. Section \ref{sec:analytic} contains the analytic arguments, the statements (A1) to (A11), which lead from them to Theorem \ref{thm:harmonic6}. Section \ref{sec:lean} lists the parts of the proof in Lean.
+
+\section{The computational statements}\label{sec:computational}
+
+Table \ref{tab:s3n6} lists the computational statements in the order of the proof, with their theorems in Lean. The statements (C2) to (C4) concern certificates of a typed three-point bound. We state this bound as a theorem about points of $\Sph^3$ (Theorems \ref{thm:typed} and \ref{thm:cert}), and we describe the data of a certificate and what the kernel checks.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}lp{0.52\textwidth}p{0.34\textwidth}@{}}
+\toprule
+ & computational statement & Lean \\
+\midrule
+(C1) & separation: $E(x) \leq \tfrac{13}{2}$ implies $t_{ij} < T$ & \lean{S3N6.separation} \\
+(C2) & the cell I: the energy minus a penalty exceeds $\tfrac{13}{2} - \tfrac{1}{400000}$ & \lean{N6A.cellI} \\
+(C3) & the four cells II: $E > \tfrac{13}{2}$ & \lean{N6A.cellII0}, \dots, \newline \lean{N6A.cellII3} \\
+(C4) & the cell III: the energy minus a penalty exceeds $\tfrac{13}{2} - \tfrac{1}{13000}$ & \lean{N6A.cellIII} \\
+(C5) & every graph with six vertices and six edges consists of two triangles, or contains four pairwise adjacent vertices, or has a weighted diagonal dominance certificate & \lean{N6Cert.G6.graph\_ok} \\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{The computational statements of the proof of Theorem \ref{thm:harmonic6}. The certificate of (C1) is a part of the file \file{LeanCode/S3N6/Separation.lean}; those of the other statements are the modules of the folder \file{Certificates/}.}\label{tab:s3n6}
+\end{table}
+
+\subsection{Separation}\label{sec:sep}
+
+The statement (C1) is a linear programming bound in the sense of Delsarte and Yudin. Let $U_0 = 1$, $U_1(t) = 2t$, $U_2(t) = 4t^2 - 1$ and $U_3(t) = 8t^3 - 4t$ be the Chebyshev polynomials of the second kind up to the degree $3$. Up to positive factors they are the Gegenbauer polynomials of the sphere $\Sph^3$.
+
+\begin{theorem}[Linear programming bound with a marked pair]\label{thm:lpmarked}
+Let $g = g_0 U_0 + g_1 U_1 + g_2 U_2 + g_3 U_3$ with real numbers $g_0$ and $g_1, g_2, g_3 \geq 0$, and let $\chi, T \in \R$. Suppose that $(2-2t) \, g(t) \leq 1$ for all $t \in [-1,1]$ and that $(2-2t) \, (g(t) + \chi) \leq 1$ for all $t \in [T,1]$. Let $x_1, \dots, x_n \in \Sph^3$ be distinct points such that $\langle x_i, x_j \rangle \geq T$ for some $i \neq j$. Then
+$$
+\sum_{i<j} \frac{1}{|x_i - x_j|^2} \;\geq\; \frac{n^2 g_0 - n \, g(1)}{2} + \chi .
+$$
+\end{theorem}
+
+This is the theorem \lean{CAP.LP.lp\_marked} (\file{LeanCode/CAP/Schema/LP/Sphere3.lean}). Its proof uses that the kernels $U_k$ are positive definite on $\Sph^3$, which is proved by sums of squares.
+
+\emph{The certificate.} The certificate consists of the numbers $g_0 = \tfrac{9386339069271441}{2^{34} \cdot 10^6}$, $g_1 = \tfrac{122218551233}{2^{39}}$, $g_2 = \tfrac{163025637779}{3 \cdot 2^{40}}$, $g_3 = 0$ and $\chi = \tfrac{715942981937847}{2^{33} \cdot 10^6}$, and of two certificates for the polynomials $h = 1 - (2-2t) g$ and $h_\chi = 1 - (2-2t)(g + \chi)$ of degree three. Both are data of a few numbers, and we use no checker for the kernel. For $h$ the certificate is the identity
+$$
+K \, h(t) = A_0 \, (1 + t) \, (10^6 \, t + 124533)^2 + (1 - t) \, \big( 15625 \, (u_0 \, t + v_0)^2 + C_0 \big)
+$$
+with the positive integers
+{\footnotesize
+\begin{gather*}
+K = 12091024055793468458024088363683404578816000000, \\
+A_0 = 4780669055443285039562883072000000, \qquad u_0 = 742057502183331338, \\
+C_0 = 16363290490811214523398981921259735642007, \qquad v_0 = 537745948217688789 ,
+\end{gather*}}%
+which shows $h \geq 0$ on $[-1, 1]$. For $h_\chi$ it is the list of the four coefficients of $2^{33} \cdot 10^7 \, h_\chi$ in the Bernstein polynomials of the interval $[T, 1]$,
+{\small
+$$
+370622676956579, \quad 14435426197795606, \quad 39690193753885678, \quad 85899345920000000 ,
+$$}%
+which are positive. The tactic \texttt{ring} verifies both identities. Theorem \ref{thm:lpmarked} with $n = 6$ then gives the bound $\tfrac{6500001}{1000000} > \tfrac{13}{2}$ for a configuration with a pair of inner product at least $T$.
+
+\begin{theorem}[Separation, (C1)]\label{thm:separation}
+Let $x_0, \dots, x_5 \in \Sph^3$ be distinct points with $\sum_{i<j} |x_i - x_j|^{-2} \leq \tfrac{13}{2}$. Then $\langle x_i, x_j \rangle < \tfrac{17}{50}$ for all $i \neq j$.
+\end{theorem}
+
+This is the theorem \lean{S3N6.separation} (\file{LeanCode/S3N6/Separation.lean}).
+
+\subsection{The typed three-point bound}\label{sec:typed}
+
+We state what a certificate of a cell proves. Such a certificate divides the points into classes. Let $q$ be the number of classes, let $n_a$ be the number of points of the class $a$, let $D$ be the degree of the certificate and $d = D/2$. The certificate contains, for every class $a$ and every $0 \leq k \leq d$, a symmetric matrix $F^a_k$, the \emph{rooted block}, whose rows and columns are indexed by the pairs $(b, i)$ of a class $b$ and an exponent $0 \leq i \leq d - k$; for every pair of classes $a \leq b$, a \emph{pair type}, a polynomial $H_{ab}$ in one variable and a box, an interval that contains the inner products of the pairs of this type; for every pair type and every class $c$ a polynomial $p_{ab,c}$, the \emph{share}; and for every triple of classes $a \leq b \leq c$, a \emph{triple type}, a number $c_{abc}$. Let $Q_k = R_k / k!$ with the polynomials $R_0 = 1$, $R_1 = A$, $R_{k+1} = (2k+1) A R_k - k^2 W R_{k-1}$ in $A = t - uv$ and $W = (1-u^2)(1-v^2)$. The \emph{rooted form} of the class $a$ for the classes $b$ and $c$ is
+$$
+s_{a;bc}(u,v,t) = \sum_{k=0}^{d} Q_k(u,v,t) \sum_{i,j=0}^{d-k} F^a_k\big[(b,i),(c,j)\big] \, u^i v^j .
+$$
+For a point $x$ of the class $a$, the root, and points $y$, $z$ of the classes $b$, $c$ it is evaluated at $u = \langle x, y \rangle$, $v = \langle x, z \rangle$, $t = \langle y, z \rangle$. For a pair type $a \leq b$ let $m_c = n_c - \delta_{ca} - \delta_{cb}$ be the number of the points of the class $c$ besides one point of the class $a$ and one of the class $b$. The certificate gives the shares of all classes but the largest class with $m_c > 0$, and the share of this class is defined by the \emph{share equation}
+\begin{equation}\label{eq:shareeq}
+\sum_{c} m_c \, p_{ab,c}(u) = H_{ab}(u) - s_{a;bb}(u,u,1) - s_{b;aa}(u,u,1) .
+\end{equation}
+The left-hand side of the inequality of the triple type $a \leq b \leq c$ is
+$$
+\lambda_{abc}(u,v,t) = p_{ab,c}(u) + p_{ac,b}(v) + p_{bc,a}(t) - 2 \, \big( s_{a;bc}(u,v,t) + s_{b;ac}(u,t,v) + s_{c;ab}(v,t,u) \big) ;
+$$
+for classes in another order, $H$, $p$ and $c$ refer to the sorted classes. Let $\Gamma(u, v, t) = 1 - u^2 - v^2 - t^2 + 2 u v t$ be the Gram determinant of three unit vectors with the inner products $u, v, t$.
+
+\begin{theorem}[Typed three-point bound, rooted sums without the root]\label{thm:typed}
+Let $d \leq 8$. Suppose that every rooted block is of the form $F^a_k = \sigma \, Y Y^T$ with a real matrix $Y$ and a number $\sigma \geq 0$, and that for every triple type $a \leq b \leq c$ for which three points with these classes exist, $\lambda_{abc}(u,v,t) \geq c_{abc}$ holds at all points $(u, v, t)$ of the box of the triple type with $\Gamma(u, v, t) \geq 0$. Let $x_1, \dots, x_N \in \Sph^3$ be points with classes $a_1, \dots, a_N$ such that the class $a$ has $n_a$ points and such that $\langle x_i, x_j \rangle$ lies in the box of its pair type for all $i \neq j$. Then
+$$
+\sum_{i<j} H_{a_i a_j}\big(\langle x_i, x_j \rangle\big) \;\geq\; \sum_{i<j<k} c_{a_i a_j a_k} .
+$$
+\end{theorem}
+
+This is the theorem \lean{CAP.Wsos.typed\_boundX} (\file{LeanCode/CAP/Wsos/Excl.lean}); the box of a triple type is the product of the boxes of its three pair types. The proof adds the inequalities $\lambda \geq c$ of all triples of distinct points, whose Gram determinants are nonnegative. For every pair $i < j$ the sum contains the shares of the further points, which add up to the right-hand side of \eqref{eq:shareeq}. What remains of the rooted forms is, for every root $x_i$, minus the sum of $s_{a_i; a_j a_k}(\langle x_i, x_j \rangle, \langle x_i, x_k \rangle, \langle x_j, x_k \rangle)$ over all pairs $(j, k)$ of points other than the root. This sum is nonnegative: with the vectors $y_j = x_j - \langle x_i, x_j \rangle x_i$ of the orthogonal complement of $x_i$, the number $R_k$ at the three inner products is, by the addition theorem of the spherical harmonics, a combination with positive coefficients of products $h(y_j) h(y_k)$ of harmonic polynomials $h$. For $k \leq 8$ these identities are written out in \file{LeanCode/CAP/Wsos/Legendre.lean}, and each of them is proved by the tactic \texttt{ring}.
+
+The library also contains the bound in which the rooted forms are summed over all points, the root included (\lean{CAP.Wsos.typed\_bound}). In Lean the data of the present bound are those of a typed certificate with one further class without points, the \emph{phantom class}, which takes the place of the root in the share equation; the check \lean{phOk} tests that the rows of this class in the blocks $F^a_0$ vanish.
+
+\subsection{The inequality of a triple type}\label{sec:subdivision}
+
+The hypothesis of Theorem \ref{thm:typed} on a triple type is verified by subdivision. Each interval of the box of the triple type is enclosed in an interval $[(c - \rho)/2^m, (c + \rho)/2^m]$ with integers $\rho \geq 1$ and $c$, where $m = 28$, and
+$$
+u = \frac{\rho_1 x + c_1}{2^m}, \qquad v = \frac{\rho_2 y + c_2}{2^m}, \qquad t = \frac{\rho_3 z + c_3}{2^m}, \qquad x, y, z \in [-1,1].
+$$
+The data of the certificate are integers: the coefficients of the pair polynomials and of the shares are dyadic numbers, and every rooted block is $4^{-44} \, Y Y^T$ with an integer matrix $Y$. Multiplied by their common denominators, $\lambda_{abc} - c_{abc}$ and $\Gamma$ become polynomials $R$ and $G$ in $x, y, z$ with integer coefficients, of degree at most $n = D$ in each variable. The statement to be verified is
+\begin{equation}\label{eq:pair}
+R(x,y,z) \geq 0 \quad \text{for all } (x,y,z) \in [-1,1]^3 \text{ with } G(x,y,z) \geq 0 .
+\end{equation}
+An \emph{array} is a family $\phi = (\phi_e)$ of natural numbers, indexed by $e \in \{0, \dots, n\}^3$. On a box with the relative coordinates $\xi \in [0,1]^3$ its \emph{value} is $\Phi_\phi(\xi) = \sum_e \phi_e \prod_{\ell} \xi_\ell^{e_\ell} (1 - \xi_\ell)^{n - e_\ell}$. The \emph{binomial array} $J_e = \prod_\ell \binom{n}{e_\ell}$ has the value $1$, and if $\beta_e$ are the coefficients of a polynomial $p$ in the Bernstein polynomials of the box, then the array $(\beta_e + \omega) \, J_e$ has the value $p + \omega$, for an integer \emph{offset} $\omega$. The checker carries two arrays through a binary tree of bisections of the cube, $\phi^R$ with an offset $\omega_R$ and $\phi^G$ with an offset $\omega_G$, such that on the box $\mathcal{Q}$ of every node
+\begin{equation}\label{eq:arrays}
+\Phi_{\phi^R} - \omega_R \leq \kappa \, R \qquad \text{and} \qquad \Phi_{\phi^G} - \omega_G \leq - \kappa' \, G
+\end{equation}
+with positive numbers $\kappa$, $\kappa'$. At the root the checker computes the Bernstein coefficients of $R$ and of $-G$ on the cube exactly, with slots of several hundred bits ($584$ bits for the cell I, and $744$ or $752$ bits for the other cells). It subtracts a multiple of $J$, divides every entry by a power of two, rounds down, and compares the result with the array of the certificate, whose entries have $128$ bits (\lean{stageOk}). At a split the box is bisected in one coordinate. The arrays of the two halves arise by the substitution of de Casteljau and a division by $2^n$, rounded down; the value of the new array at a point of the half is at most the old value, so that \eqref{eq:arrays} is preserved. There are two kinds of leaves.
+\begin{itemize}
+    \item \emph{A leaf with a multiplier $M$.} The checker tests $2^{16} \phi^R_e + M \phi^G_e \geq ( 2^{16} \omega_R + M \omega_G ) J_e$ for all $e$. Then $2^{16} (\Phi_{\phi^R} - \omega_R) + M \, (\Phi_{\phi^G} - \omega_G) \geq 0$ on $\mathcal{Q}$. At a point with $G \geq 0$ the second term is at most $0$ by \eqref{eq:arrays}, so the first one is nonnegative, and $R \geq 0$. The number $M / 2^{16}$ is a multiplier of the Gram determinant on the box of the leaf.
+    \item \emph{A leaf ``out''.} The checker tests $\phi^G_e \geq (\omega_G + 1) J_e$ for all $e$. Then $G < 0$ on $\mathcal{Q}$ by \eqref{eq:arrays}: the box contains no point of \eqref{eq:pair}.
+\end{itemize}
+All tests are comparisons of natural numbers; an array is one natural number, and the checker operates on whole arrays (\lean{CAP.BernPair.treeOk}, \file{LeanCode/CAP/Subdivision/PairKernel.lean}). A tree is divided into parts, and the kernel evaluates the checker once for every part.
+
+{\sloppy The theorem of soundness is \lean{CAP.BernPair.pair\_sound} (\file{LeanCode/CAP/Subdivision/PairSound.lean}): if the tests of the root are accepted for the data of two polynomials $R$ and $G$, and if the trees are accepted, then \eqref{eq:pair} holds. For a triple type, $R$ and $G$ are the polynomials that the checker of the library forms from the data of the certificate, in a layout in which the number of a polynomial is the array of its coefficients. The theorem \lean{CAP.Wsos.tyHolds\_of\_pair} (\file{LeanCode/CAP/Wsos/Tensor.lean}) concludes that $\lambda_{abc} \geq c_{abc}$ at every point of the box of the triple type at which the Gram determinant is nonnegative. A second checker, \lean{CAP.Wsos.gramOk}, derives the matrices $Y Y^T$ from the columns of $Y$. These are the two hypotheses of Theorem \ref{thm:typed}.\par}
+
+\subsection{From the typed bound to the energy}\label{sec:energy}
+
+Theorem \ref{thm:typed} bounds the sum of the pair polynomials. The proof applies a certificate to a \emph{claim}. A claim consists of the numbers $n_a$ of points of the classes and of an interval $K_{ab} \subseteq [-1, T]$ for every pair of classes $a \leq b$. A configuration with classes \emph{satisfies} the claim if the class $a$ has $n_a$ points and $t_{ij} \in K_{a_i a_j}$ for all $i \neq j$. Four further checks for the kernel, each with a theorem of soundness, lead from Theorem \ref{thm:typed} to a bound on a claim.
+\begin{enumerate}
+    \item[(K1)] \emph{The bound.} The check \lean{boundXOk} compares the sum of the constants $c_{a_i a_j a_k}$ over the triples of points, in the unit of the energy, with a target $\tau$.
+    \item[(K2)] \emph{The sign conditions with penalties.} Let $s = 88$. For every pair type the certificate contains a polynomial $Q_{ab}$ with integer coefficients, the \emph{penalty}, and the check \lean{signsXOk} verifies $H_{ab} \leq 2^{s} f - Q_{ab}$ on the interval of the pair type, with a witness for the sign of the polynomial $2^s - (2 - 2t)(H_{ab} + Q_{ab})$ on this interval (\file{LeanCode/CAP/UniPos/}).
+    \item[(K3)] \emph{The domain.} A certificate declares an interval for every pair type. The check \lean{domOk} tests that it lies in the box of the pair type and that the polynomials whose signs restrict the domain of a triple type are of an admissible kind; here the only such polynomial is the Gram determinant.
+    \item[(K4)] \emph{The claim.} The check \lean{claimOk} tests that the declared intervals contain the intervals $K_{ab}$ of the claim, with one exception: the lower end of a declared interval may be larger than that of the claim if it follows from a cap bound. If $p$, $p'$, $y$ are unit vectors with $\langle p, p' \rangle \leq -c$ and $\langle p', y \rangle \leq T$, then $\langle p, y \rangle \geq - \alpha T - \sqrt{1 + \alpha^2 - 2 \alpha c}$ for every $\alpha \geq 0$ (\lean{CAP.Wsos.cap\_witness}); the certificate names a rational number $\alpha$. This is used for the inner products of a point of a nearly antipodal pair with the other points.
+\end{enumerate}
+
+\begin{theorem}[A certificate with penalties on a claim]\label{thm:cert}
+Let the data of a certificate satisfy the hypotheses of Theorem \ref{thm:typed}, and let the checks \textup{(K1)} with the target $\tau$, \textup{(K2)}, \textup{(K3)} and \textup{(K4)} succeed for a claim with $T < 1$. Then every configuration of points of $\Sph^3$ with classes that satisfies the claim has
+$$
+\sum_{i<j} \Big( f(t_{ij}) - 2^{-s} \, Q_{a_i a_j}(t_{ij}) \Big) > \tau .
+$$
+\end{theorem}
+
+This is the theorem \lean{CAP.Wsos.bound\_claimX} (\file{LeanCode/CAP/Wsos/EnergyX.lean}).
+
+\subsection{The six certificates}\label{sec:cells}
+
+The proof uses six certificates, one for each cell. The certificate of the cell I has one class of six points and the degree $D = 12$. The certificates of the other cells have the degree $D = 16$ and two classes: the class $0$ consists of the two points $x_0, x_1$, and the class $1$ of the four other points. Table \ref{tab:cells} lists their claims, their targets and their penalties, with the natural numbers $k_1 = \lfloor 2^{88} / 200 \rfloor$, $k_2 = \lfloor 2^{88} / 20 \rfloor$ and $k_3 = \lfloor 2^{88} / 180 \rfloor = k_2 / 9$.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}llllll@{}}
+\toprule
+cell & classes & $K_{00}$ & $K_{01} = K_{11}$ & target $\tau$ & penalties \\
+\midrule
+I & $6$ & $[-\tfrac{7}{10}, T]$ & & $\tfrac{1624999419}{250000000}$ & $Q_{00} = k_1 \, t^2 (1 + 2t)^2$ \\[2pt]
+II$_0$ & $2 + 4$ & $[-\tfrac{99}{100}, -\tfrac{24}{25}]$ & $[-\tfrac{99}{100}, T]$ & $\tfrac{13}{2}$ & none \\[2pt]
+II$_1$ & $2 + 4$ & $[-\tfrac{24}{25}, -\tfrac{9}{10}]$ & $[-\tfrac{24}{25}, T]$ & $\tfrac{13}{2}$ & none \\[2pt]
+II$_2$ & $2 + 4$ & $[-\tfrac{9}{10}, -\tfrac{4}{5}]$ & $[-\tfrac{9}{10}, T]$ & $\tfrac{13}{2}$ & none \\[2pt]
+II$_3$ & $2 + 4$ & $[-\tfrac{4}{5}, -\tfrac{7}{10}]$ & $[-\tfrac{4}{5}, T]$ & $\tfrac{13}{2}$ & none \\[2pt]
+III & $2 + 4$ & $[-1, -\tfrac{99}{100}]$ & $[-1, T]$ & $\tfrac{1624981621}{250000000}$ & $Q_{00} = k_2 (1 + t)$, $Q_{01} = k_2 \, t^2$, \\
+ & & & & & $Q_{11} = k_3 (1 + 3t)^2$ \\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{The six certificates. The targets of the cells I and III are $\tfrac{13}{2} - 2.324 \cdot 10^{-6}$ and $\tfrac{13}{2} - 7.352 \cdot 10^{-5}$.}\label{tab:cells}
+\end{table}
+
+The statement module of a cell in the folder \file{Certificates/Cells/} contains the theorem \lean{bound} of its certificate, in the namespace \lean{N6Cert.C<cell>}: for every assignment \lean{cls} of classes to the points and every family \lean{x} of six points of the Euclidean space that satisfies the claim (\lean{CAP.Wsos.InClaim}),
+\begin{center}
+\ttfamily\footnotesize
+\begin{tabular}{@{}l@{}}
+(tp : $\R$) / tq < $\sum$ i, $\sum$ j with i < j, CAP.Wsos.penPot params sP qp \\
+\quad (min (cls i) (cls j)) (max (cls i) (cls j)) (inner $\R$ (x i) (x j)) .
+\end{tabular}
+\end{center}
+Here \lean{penPot} is the function $f - 2^{-s} Q_{ab}$, which the lemmas \lean{pot00}, \lean{pot01}, \lean{pot11} of the module write out. The module \file{Certificates/Theorem/N6A.lean} brings these six theorems into the form that the analytic part uses. It chooses the classes, compares the hypotheses with the intervals of the claims, and replaces the penalties by simpler ones with the inequalities $2^{-88} k_1 \geq \tfrac{1}{201}$ and $2^{-88} k_2 \geq \tfrac{1}{21}$; for the pair $x_0, x_1$ of the cell III it uses $1 + t_{01} \geq 0$. The results are the following statements, the theorems \lean{N6A.cellI}, \lean{N6A.cellII0} to \lean{N6A.cellII3} and \lean{N6A.cellIII}. In each of them $x_0, \dots, x_5$ are points of $\Sph^3$, and $E(x) = \sum_{i<j} f(t_{ij})$.
+
+\begin{enumerate}
+    \item[(C2)] \emph{The cell I} (\lean{S3N6.CellI}). If $-\tfrac{7}{10} \leq t_{ij} \leq \tfrac{17}{50}$ for all $i \neq j$, then
+    $$
+    E(x) > \frac{13}{2} - \frac{1}{400000} + \frac{1}{201} \sum_{i<j} t_{ij}^2 \, (2 t_{ij} + 1)^2 .
+    $$
+    \item[(C3)] \emph{The cells II} (\lean{S3N6.CellII}). Let $[\ell, r]$ be one of the four intervals of Section \ref{sec:theorem}. If $\ell \leq t_{01} \leq r$ and $\ell \leq t_{ij} \leq \tfrac{17}{50}$ for all $i \neq j$, then $E(x) > \tfrac{13}{2}$.
+    \item[(C4)] \emph{The cell III} (\lean{S3N6.CellIII}). If $t_{01} \leq -\tfrac{99}{100}$ and $t_{ij} \leq \tfrac{17}{50}$ for all $i \neq j$, then
+    $$
+    E(x) > \frac{13}{2} - \frac{1}{13000} + \frac{1}{21} \Big( (1 + t_{01}) + \sum_{i \leq 1 < j} t_{ij}^2 + \sum_{2 \leq i < j} \big(t_{ij} + \tfrac13\big)^2 \Big) .
+    $$
+\end{enumerate}
+The penalty of the cell I vanishes at the inner products $0$ and $-\tfrac12$ of the configuration $B$, and the penalty of the cell III vanishes at the inner products $-1$, $0$ and $-\tfrac13$ of the configuration $A$.
+
+\subsection{The graphs with six edges}\label{sec:graphs}
+
+A graph on the vertices $0, \dots, 5$ is a number below $2^{15}$, with one bit for every pair $i < j$. There are $5005$ graphs with exactly six edges. The statement (C5) is that each of them has one of the following three properties.
+\begin{enumerate}
+    \item[(G1)] \emph{Two triangles.} Let a vertex lie on the first side if it is $0$ or adjacent to $0$, and on the second side otherwise. Three vertices lie on each side, and two distinct vertices are adjacent if and only if they lie on the same side.
+    \item[(G2)] \emph{Four pairwise adjacent vertices.}
+    \item[(G3)] \emph{Weighted diagonal dominance.} There are a vertex $w$ and natural numbers $z_i$ such that
+    $$
+    21 \sum_{j \sim i, \; j \neq w} z_j \; + \sum_{j \not\sim i, \; j \neq i, w} z_j \;<\; 40 \, z_i \qquad \text{for every vertex } i \neq w .
+    $$
+\end{enumerate}
+The checker \lean{S3N6.Graph.graphOk} (\file{LeanCode/S3N6/GraphKernel.lean}) runs through all numbers below $2^{15}$. For each of them with exactly six bits it reads a certificate from a table and verifies the property that the certificate names: nothing further for (G1), the four vertices for (G2), the vertex $w$ and the weights $z_i < 256$ for (G3). The table is one natural number with a slot of $56$ bits for every graph. By the theorem \lean{N6Cert.G6.graph\_ok} (\file{Certificates/Graph/G6.lean}) the kernel accepts the check. Of the $5005$ graphs, $10$ consist of two triangles, $15$ contain four pairwise adjacent vertices and are certified by (G2), and $4980$ are certified by (G3), with weights of at most $21$.
+
+\section{The analytic arguments}\label{sec:analytic}
+
+Table \ref{tab:s3n6an} lists the analytic statements, with the theorems of Lean that contain them (namespace \lean{S3N6}, folder \file{LeanCode/S3N6/}). The subsections of this section contain the arguments.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}lp{0.53\textwidth}p{0.33\textwidth}@{}}
+\toprule
+ & analytic statement & Lean \\
+\midrule
+(A1) & $A$ and $B$ consist of six distinct points of $\Sph^3$, $E(A) = E(B) = \tfrac{13}{2}$, and they are not congruent & \lean{energy\_confA}, \newline \lean{energy\_confB}, \newline \lean{not\_congruent\_AB} \\
+(A2) & the energy does not depend on the labelling; a pair with the smallest inner product, moved to the labels $0, 1$ & \lean{energy\_comp\_perm}, \newline \lean{exists\_min\_pair} \\
+(A3) & the potential: a lower bound from its Taylor expansion & \lean{pot\_ge}, \lean{pot\_ge\_half}, \dots \\
+(A4) & the quadratic form of the Gram matrix; two bounds for a perturbation & \lean{norm\_sq\_eq\_Q6}, \lean{frob\_bound} \\
+(A5) & linear algebra in $\R^4$: four vectors that span, five vectors that are dependent, families with the same Gram matrix & \lean{exists\_comb4}, \lean{exists\_dep6}, \newline \lean{exists\_isometry\_of\_gram} \\
+(A6) & the local theorem at $B$ & \lean{local\_B} \\
+(A7) & the local theorem at $A$ & \lean{local\_A} \\
+(A8) & the cell I: every inner product is close to $0$ or to $-\tfrac12$, and exactly six are close to $-\tfrac12$ & \lean{dich}, \lean{pair\_count} \\
+(A9) & the graph lemma: after a relabelling the six pairs form two triangles & \lean{nearB\_of\_graph} \\
+(A10) & rigidity: six points with the inner products of $A$, or of $B$, are a copy of the configuration & \lean{congruent\_of\_gramA}, \newline \lean{congruent\_of\_gramB} \\
+(A11) & the assembly & \lean{harmonic6\_of\_cells} \\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{The analytic statements of the proof of Theorem \ref{thm:harmonic6}.}\label{tab:s3n6an}
+\end{table}
+
+Throughout, $x_0, \dots, x_5$ are points of $\Sph^3$ with the inner products $t_{ij}$, and a \emph{relabelling} of $x$ is a configuration $x \circ \sigma$ for a permutation $\sigma$ of the labels.
+
+\subsection{The two configurations and the labelling}\label{sec:configs}
+
+\emph{The configurations} (A1). The inner products of $A$ are $-1$ for the pair $a_0, a_1$, they are $-\tfrac13$ for two of the points $a_2, \dots, a_5$, and $0$ otherwise. The inner products of $B$ are $-\tfrac12$ for two points of the same triangle, $\{b_0, b_1, b_2\}$ or $\{b_3, b_4, b_5\}$, and $0$ otherwise. These are the only computations with the coordinates (\lean{ip\_confA}, \lean{ip\_confB}); they use $\sqrt3 \cdot \sqrt3 = 3$. All points have the norm $1$, and no inner product of two distinct points is $1$, so the points are distinct. Since $f(-1) = \tfrac14$, $f(0) = \tfrac12$, $f(-\tfrac13) = \tfrac38$ and $f(-\tfrac12) = \tfrac13$,
+$$
+E(A) = \tfrac14 + 8 \cdot \tfrac12 + 6 \cdot \tfrac38 = \tfrac{13}{2}, \qquad E(B) = 6 \cdot \tfrac13 + 9 \cdot \tfrac12 = \tfrac{13}{2} .
+$$
+If $a_i = U b_{\sigma(i)}$ for all $i$ with an orthogonal map $U$, then $\langle a_0, a_1 \rangle = -1$ is the inner product of two distinct points of $B$, which is $-\tfrac12$ or $0$. Hence $A$ and $B$ are not congruent.
+
+\emph{The labelling} (A2). The energy of a relabelling $x \circ \sigma$ is that of $x$, and the energy does not change under a linear isometry; hence two configurations that arise from each other by an orthogonal map and a relabelling have the same energy (\lean{energy\_of\_congruent}). Among the pairs of distinct labels there is a pair $(p, q)$ with the smallest inner product, and there is a permutation $\sigma$ with $\sigma(0) = p$ and $\sigma(1) = q$. Then the points $0$ and $1$ of the relabelling $x \circ \sigma$ have its smallest inner product.
+
+\subsection{The potential and the quadratic form of the Gram matrix}\label{sec:taylor}
+
+\emph{The potential} (A3). For $a, t < 1$,
+\begin{equation}\label{eq:taylor}
+f(t) = f(a) + \frac{t - a}{2 (1 - a)^2} + \frac{(t - a)^2}{2 (1 - t) (1 - a)^2} .
+\end{equation}
+The last term is at least $\kappa \, (t - a)^2$ if $\kappa \cdot 2 (1 - t)(1 - a)^2 \leq 1$. The proof uses five instances:
+\begin{align*}
+f(t) &\geq \tfrac13 + \tfrac29 \big(t + \tfrac12\big) + \tfrac{80}{549} \big(t + \tfrac12\big)^2 && \text{for } |t + \tfrac12| \leq \tfrac{1}{40}, \\
+f(t) &\geq \tfrac12 + \tfrac12 \, t + \tfrac{20}{41} \, t^2 && \text{for } |t| \leq \tfrac{1}{40}, \\
+f(t) &\geq \tfrac14 + \tfrac18 (t + 1) + \tfrac{1}{16} (t + 1)^2 && \text{for } 0 \leq t + 1 \leq \tfrac{1}{20}, \\
+f(t) &\geq \tfrac12 + \tfrac12 \, t + \tfrac{10}{21} \, t^2 && \text{for } |t| \leq \tfrac{1}{20}, \\
+f(t) &\geq \tfrac38 + \tfrac{9}{32} \big(t + \tfrac13\big) + \tfrac{135}{664} \big(t + \tfrac13\big)^2 && \text{for } |t + \tfrac13| \leq \tfrac{1}{20} .
+\end{align*}
+The first two are the theorems \lean{pot\_ge\_half} and \lean{pot\_ge\_zero} of the file \file{LocalB.lean}, the other three are \lean{pot\_ge\_neg\_one}, \lean{pot\_ge\_zero'} and \lean{pot\_ge\_third} of the file \file{LocalA.lean}.
+
+\emph{The quadratic form} (A4). For real numbers $c_0, \dots, c_5$ and $c'_0, \dots, c'_5$,
+$$
+\Big| \sum_i c_i x_i \Big|^2 = \sum_i c_i^2 + 2 \sum_{i<j} c_i c_j \, t_{ij} =: Q_t(c), \qquad \Big\langle \sum_i c_i x_i, \sum_j c'_j x_j \Big\rangle = \sum_{i,j} c_i c'_j \, t_{ij} ,
+$$
+with $t_{ii} = 1$ (\lean{norm\_sq\_eq\_Q6}, \lean{inner\_eq\_B6}). In particular $Q_t(c) \geq 0$. We need two bounds for the form of a perturbation $(d_{ij})_{i<j}$.
+\begin{itemize}
+    \item If $|d_{ij}| \leq \tau$ for all $i < j$, then $2 \sum_{i<j} c_i c_j d_{ij} \geq -5 \tau \sum_i c_i^2$. This follows from $c_i c_j d_{ij} \geq -\tfrac{\tau}{2} (c_i^2 + c_j^2)$ (\lean{prod\_bound}), since every label lies in five pairs.
+    \item If $\sum_{i<j} d_{ij}^2 \leq \nu^2 / 2$ for a number $\nu > 0$, then $2 \sum_{i<j} c_i c_j d_{ij} \geq -\nu \sum_i c_i^2$ (\lean{frob\_bound}). For the proof let $N = \sum_i c_i^2$, $Y = \sum_{i<j} c_i c_j d_{ij}$ and $P = \sum_{i<j} c_i^2 c_j^2$. Then
+    $$
+    0 \leq \sum_{i<j} \big( \nu \, c_i c_j + N d_{ij} \big)^2 = \nu^2 P + 2 \nu N Y + N^2 \sum_{i<j} d_{ij}^2 \leq \nu N \, ( \nu N + 2 Y ) ,
+    $$
+    by the hypothesis and since $2 P = N^2 - \sum_i c_i^4 \leq N^2$. If $N > 0$, this gives $\nu N + 2 Y \geq 0$; if $N = 0$, then $Y = 0$.
+\end{itemize}
+
+\subsection{Linear algebra in \texorpdfstring{$\R^4$}{R4}}\label{sec:linear}
+
+The proof uses the dimension of $\R^4$ in three statements (A5), the theorems of the file \file{Linear.lean}.
+\begin{enumerate}
+    \item[(i)] If $v_0, \dots, v_3 \in \R^4$ satisfy no nontrivial linear relation, then every vector of $\R^4$ is a linear combination of them: an injective linear map from $\R^4$ to $\R^4$ is surjective (\lean{exists\_comb4}).
+    \item[(ii)] For six vectors $x_0, \dots, x_5 \in \R^4$ and a label $w$ there are numbers $c_0, \dots, c_5$, not all zero, with $c_w = 0$ and $\sum_k c_k x_k = 0$: the linear map $c \mapsto (\sum_k c_k x_k, c_w)$ from $\R^6$ to $\R^4 \times \R$ is not injective (\lean{exists\_dep6}).
+    \item[(iii)] Let $b_0, \dots, b_5$ and $y_0, \dots, y_5$ be vectors of $\R^4$ with $\langle y_i, y_j \rangle = \langle b_i, b_j \rangle$ for all $i, j$, and let the vectors $b_i$ span $\R^4$. Then there is a linear isometry $U$ of $\R^4$ with $U b_i = y_i$ for all $i$ (\lean{exists\_isometry\_of\_gram}). For the proof let $\Phi_b (c) = \sum_i c_i b_i$ and $\Phi_y (c) = \sum_i c_i y_i$ for $c \in \R^6$. Then $|\Phi_y(c)| = |\Phi_b(c)|$ for all $c$. The map $\Phi_b$ is surjective; let $S$ be a linear right inverse, and let $U = \Phi_y \circ S$. Then $|U v| = |\Phi_b (S v)| = |v|$, so $U$ is a linear isometry. With the unit vector $e_i$ of $\R^6$, $\Phi_y(S b_i - e_i)$ has the norm of $\Phi_b(S b_i - e_i) = 0$, hence $U b_i = \Phi_y (e_i) = y_i$.
+\end{enumerate}
+
+\subsection{The local theorem at \texorpdfstring{$B$}{B}}\label{sec:localB}
+
+Let the \emph{deviations} from the configuration $B$ be $\Delta_{ij} = t_{ij} + \tfrac12$ for the six pairs of the same triangle, $\{0, 1, 2\}$ or $\{3, 4, 5\}$, and $\Delta_{ij} = t_{ij}$ for the nine other pairs. Let $s_B$ be the sum of the squares of the six deviations of the first kind and $c_B$ that of the nine deviations of the second kind.
+
+\begin{theorem}[The local theorem at $B$, (A6)]\label{thm:localB}
+Let $x_0, \dots, x_5 \in \Sph^3$ with $|\Delta_{ij}| \leq \tfrac{1}{40}$ for all $i < j$. Then
+$$
+E(x) \;\geq\; \frac{13}{2} + \frac{1}{200} \, (s_B + c_B) .
+$$
+\end{theorem}
+
+This is the theorem \lean{local\_B}; the hypothesis is the structure \lean{NearB}. If $s_B + c_B \leq 0$, then all deviations vanish (\lean{eq\_of\_devB}). The proof has five steps.
+
+\emph{Step 1} (\lean{energy\_B}). By the first two instances of (A3),
+$$
+E(x) \geq \tfrac{13}{2} + \tfrac29 \sum_{\text{same}} \big(t_{ij} + \tfrac12\big) + \tfrac12 \sum_{\text{other}} t_{ij} + \tfrac{80}{549} \, s_B + \tfrac{20}{41} \, c_B .
+$$
+Let $w_+ = \sum_i x_i$ and $w_- = x_0 + x_1 + x_2 - x_3 - x_4 - x_5$. By (A4), $|w_\pm|^2 = 6 + 2 \sum_{\text{same}} t_{ij} \pm 2 \sum_{\text{other}} t_{ij}$, and the linear terms are $\tfrac{13}{72} |w_+|^2 - \tfrac{5}{72} |w_-|^2$. Hence
+\begin{equation}\label{eq:localB1}
+E(x) \geq \tfrac{13}{2} - \tfrac{5}{72} \, |w_-|^2 + \tfrac{80}{549} \, s_B + \tfrac{20}{41} \, c_B .
+\end{equation}
+
+\emph{Step 2} (\lean{gramB\_lower}). Let $g \in \R^6$ with $g_0 + g_1 + g_2 = 0$ and $g_3 + g_4 + g_5 = 0$. Then $Q_t(g) \geq \tfrac{11}{8} |g|^2$. Indeed, $Q_t(g) = |g|^2 - \sum_{\text{same}} g_i g_j + 2 \sum_{i<j} g_i g_j \Delta_{ij}$. The sum of $g_i g_j$ over the pairs of a triangle is $-\tfrac12$ times the sum of the squares of its three numbers, since their sum vanishes. So the first two terms are $\tfrac32 |g|^2$, and the third one is at least $-\tfrac{5}{40} |g|^2$ by the first bound of (A4).
+
+\emph{Step 3.} The vectors $x_0 - x_2$, $x_1 - x_2$, $x_3 - x_5$, $x_4 - x_5$ span $\R^4$. A linear relation between them is a relation $\sum_i g_i x_i = 0$ with $g$ as in Step 2, and then $0 = Q_t(g) \geq \tfrac{11}{8} |g|^2$. By (A5)(i) there is a vector $g$ as in Step 2 with $w_- = \sum_i g_i x_i$.
+
+\emph{Step 4} (\lean{wminus\_bound\_B}). Let $\epsilon = (1, 1, 1, -1, -1, -1)$ and $d_i = \langle x_i, w_- \rangle = \sum_j \epsilon_j t_{ij}$. Since $\epsilon$ lies in the kernel of the Gram matrix of $B$, $d_i = \sum_{j \neq i} \epsilon_j \Delta_{ij}$, a linear form in the deviations; for example $d_0 = \Delta_{01} + \Delta_{02} - \Delta_{03} - \Delta_{04} - \Delta_{05}$. Let $p$ arise from $d$ by subtracting the mean of $d_0, d_1, d_2$ from these three numbers and the mean of $d_3, d_4, d_5$ from the other three. By (A4) and Step 3, and since the sums of $g$ over the two triangles vanish,
+$$
+|w_-|^2 = Q_t(g) = \sum_i g_i d_i = \sum_i g_i p_i .
+$$
+With Step 2 we obtain
+$$
+0 \leq \sum_i \big( \tfrac{11}{8} g_i - p_i \big)^2 = \big(\tfrac{11}{8}\big)^2 |g|^2 - \tfrac{11}{4} |w_-|^2 + |p|^2 \leq - \tfrac{11}{8} |w_-|^2 + |p|^2 ,
+$$
+that is, $\tfrac{11}{8} |w_-|^2 \leq |p|^2$.
+
+\emph{Step 5} (\lean{pB\_le}). We have $|p|^2 \leq \tfrac{11}{4} s_B + \tfrac{66}{7} c_B$. Indeed, $p_i = \pm (X_i - Y_i)$, where $X$ arises from the sums of the two deviations of the first kind at the point $i$ and $Y$ from the sums of the three deviations of the second kind at the point $i$, each by subtracting the means over the triangles. Now $(X_i - Y_i)^2 \leq \tfrac{11}{4} X_i^2 + \tfrac{11}{7} Y_i^2$, since the difference is $\tfrac{1}{28} (7 X_i + 4 Y_i)^2$. For a triangle with the deviations $\alpha, \beta, \gamma$ the sum of the three numbers $X_i^2$ is $\alpha^2 + \beta^2 + \gamma^2 - \tfrac13 (\alpha + \beta + \gamma)^2$, so $\sum_i X_i^2 \leq s_B$. Finally $\sum_i Y_i^2$ is at most the sum of the squares of the six sums of three deviations, which is at most $6 c_B$.
+
+\emph{The end of the proof.} By \eqref{eq:localB1}, Step 4 and Step 5,
+$$
+E(x) - \tfrac{13}{2} \geq - \tfrac{5}{72} \cdot \tfrac{8}{11} \big( \tfrac{11}{4} s_B + \tfrac{66}{7} c_B \big) + \tfrac{80}{549} s_B + \tfrac{20}{41} c_B = \tfrac{5}{732} \, s_B + \tfrac{10}{861} \, c_B ,
+$$
+and both coefficients exceed $\tfrac{1}{200}$.
+
+\subsection{The local theorem at \texorpdfstring{$A$}{A}}\label{sec:localA}
+
+Let the deviations from the configuration $A$ be $\Delta_{01} = t_{01} + 1$, $\Delta_{ij} = t_{ij}$ for $i \leq 1 < j$, and $\Delta_{ij} = t_{ij} + \tfrac13$ for $2 \leq i < j$. Let $p_A = \Delta_{01}^2$, let $c_A$ be the sum of the squares of the eight deviations of the second kind and $r_A$ that of the six deviations of the third kind.
+
+\begin{theorem}[The local theorem at $A$, (A7)]\label{thm:localA}
+Let $x_0, \dots, x_5 \in \Sph^3$ with $p_A + c_A + r_A \leq \tfrac{9}{5000}$. Then
+$$
+E(x) \;\geq\; \frac{13}{2} + \frac{1}{50} \, (p_A + c_A + r_A) .
+$$
+\end{theorem}
+
+This is the theorem \lean{local\_A}. Its hypothesis in Lean is the structure \lean{NearA}, which also lists the inequality $\Delta_{01} \geq 0$, which holds for unit vectors, and the consequences $|\Delta_{ij}| \leq \tfrac{1}{20}$ of the hypothesis (\lean{nearA\_of}; note that $\tfrac{9}{5000} \leq \tfrac{1}{400}$). If $p_A + c_A + r_A \leq 0$, then all deviations vanish (\lean{eq\_of\_devA}). The steps are those of the proof of Theorem \ref{thm:localB}.
+
+\emph{Step 1} (\lean{energy\_A}). By the last three instances of (A3),
+$$
+E(x) \geq \tfrac{13}{2} + \tfrac18 \Delta_{01} + \tfrac12 \sum_{i \leq 1 < j} t_{ij} + \tfrac{9}{32} \sum_{2 \leq i < j} \big(t_{ij} + \tfrac13\big) + \tfrac{1}{16} \, p_A + \tfrac{10}{21} \, c_A + \tfrac{135}{664} \, r_A .
+$$
+Let $w_P = x_0 + x_1$ and $w_R = x_2 + x_3 + x_4 + x_5$. Then $|w_P|^2 = 2 \Delta_{01}$, $\langle w_P, w_R \rangle = \sum_{i \leq 1 < j} t_{ij}$ and $|w_R|^2 = 2 \sum_{2 \leq i < j} (t_{ij} + \tfrac13)$, so the linear terms are an indefinite form in $w_P$ and $w_R$. With $w = w_P - \tfrac67 w_R$ it is
+$$
+\tfrac{1}{16} |w_P|^2 + \tfrac12 \langle w_P, w_R \rangle + \tfrac{9}{64} |w_R|^2 = \tfrac{3}{20} \, \big| w_P + \tfrac76 w_R \big|^2 + \tfrac{1}{1344} \, |w_R|^2 - \tfrac{7}{80} \, |w|^2 .
+$$
+Hence
+\begin{equation}\label{eq:localA1}
+E(x) \geq \tfrac{13}{2} - \tfrac{7}{80} \, |w|^2 + \tfrac{1}{16} \, p_A + \tfrac{10}{21} \, c_A + \tfrac{135}{664} \, r_A .
+\end{equation}
+
+\emph{Step 2} (\lean{gramA\_lower}). Let $g = (a, -a, g_2, g_3, g_4, g_5)$ with $g_2 + g_3 + g_4 + g_5 = 0$, and let $G^*(g) = 4 a^2 + \tfrac43 \sum_{r \geq 2} g_r^2$; this is the quadratic form of the Gram matrix of $A$ at $g$. Then $Q_t(g) \geq \tfrac{191}{200} \, G^*(g)$. Indeed, $Q_t(g) = G^*(g) + 2 \sum_{i<j} g_i g_j \Delta_{ij}$, and by the second bound of (A4) with $\nu = \tfrac{3}{50}$, for which $\nu^2 / 2 = \tfrac{9}{5000}$, the last term is at least $-\tfrac{3}{50} |g|^2 = -\tfrac{3}{50} \big( 2 a^2 + \sum_{r \geq 2} g_r^2 \big) \geq -\tfrac{9}{200} \, G^*(g)$.
+
+\emph{Step 3.} The vectors $x_0 - x_1$, $x_2 - x_5$, $x_3 - x_5$, $x_4 - x_5$ span $\R^4$, as in the proof of Theorem \ref{thm:localB}. Hence $w = \sum_i g_i x_i$ for a vector $g$ as in Step 2.
+
+\emph{Step 4} (\lean{wbound\_A}). Let $\mu = (1, 1, -\tfrac67, -\tfrac67, -\tfrac67, -\tfrac67)$ and $d_i = \langle x_i, w \rangle = \sum_j \mu_j t_{ij}$. Since $\mu$ lies in the kernel of the Gram matrix of $A$, $d_i = \sum_{j \neq i} \mu_j \Delta_{ij}$. Let $e = d_0 - d_1$, and let $q_r$ be $d_r$ minus the mean of $d_2, \dots, d_5$, for $r \geq 2$. Then $|w|^2 = Q_t(g) = \sum_i g_i d_i = a \, e + \sum_{r \geq 2} g_r q_r$. With $\lambda = \tfrac{200}{191}$ and
+$$
+z_A = \tfrac14 \, e^2 + \tfrac34 \sum_{r \geq 2} q_r^2
+$$
+we obtain from Step 2
+$$
+0 \leq 4 \big( a - \tfrac{\lambda}{4} e \big)^2 + \tfrac43 \sum_{r \geq 2} \big( g_r - \tfrac{3 \lambda}{4} q_r \big)^2 = G^*(g) - 2 \lambda \, |w|^2 + \lambda^2 z_A \leq - \lambda \, |w|^2 + \lambda^2 z_A ,
+$$
+that is, $|w|^2 \leq \tfrac{200}{191} \, z_A$.
+
+\emph{Step 5} (\lean{zA\_le}). We have $z_A \leq \tfrac{1899}{392} \, c_A + \tfrac{486}{245} \, r_A$. Indeed, $e = -\tfrac67 \sum_{r \geq 2} (t_{0r} - t_{1r})$, so $\tfrac14 e^2 \leq \tfrac{9}{49} \cdot 8 \, c_A$. Further $q_r = X_r - \tfrac67 Y_r$, where $X$ arises from the numbers $t_{0r} + t_{1r}$ and $Y$ from the sums of the three deviations of the third kind at the point $r$, each by subtracting the mean over $r$. Now $(X_r - \tfrac67 Y_r)^2 \leq \tfrac94 X_r^2 + \tfrac95 \cdot \tfrac{36}{49} Y_r^2$, since the difference is $\tfrac{1}{20} (5 X_r + \tfrac{24}{7} Y_r)^2$; moreover $\sum_r X_r^2 \leq 2 c_A$ and
+$$
+\sum_{r \geq 2} Y_r^2 = r_A - 2 \, ( \Delta_{23} \Delta_{45} + \Delta_{24} \Delta_{35} + \Delta_{25} \Delta_{34} ) \leq 2 \, r_A .
+$$
+Hence $z_A \leq \big( \tfrac{72}{49} + \tfrac34 \cdot \tfrac92 \big) c_A + \tfrac34 \cdot \tfrac{648}{245} \, r_A$.
+
+\emph{The end of the proof.} By \eqref{eq:localA1}, Step 4 and Step 5,
+$$
+E(x) - \tfrac{13}{2} \geq \tfrac{1}{16} \, p_A + \big( \tfrac{10}{21} - \tfrac{35}{382} \cdot \tfrac{1899}{392} \big) \, c_A + \big( \tfrac{135}{664} - \tfrac{35}{382} \cdot \tfrac{486}{245} \big) \, r_A ,
+$$
+where $\tfrac{35}{382} = \tfrac{7}{80} \cdot \tfrac{200}{191}$. The coefficients of $c_A$ and $r_A$ are $\tfrac{2075}{64176} > 0.032$ and $\tfrac{19143}{887768} > 0.021$, and all three coefficients are at least $\tfrac{1}{50}$.
+
+\subsection{The cell I: six edges and the graph lemma}\label{sec:graph}
+
+\emph{The dichotomy} (A8). A real number $t$ with $t^2 (2t+1)^2 \leq \tfrac{201}{400000}$ satisfies $|t| \leq \tfrac{1}{40}$ or $|t + \tfrac12| \leq \tfrac{1}{40}$ (\lean{dich}). Otherwise $t > \tfrac{1}{40}$, or $t < -\tfrac{21}{40}$, or $-\tfrac{19}{40} < t < -\tfrac{1}{40}$. In the first two cases $2 t^2 + t - \tfrac{21}{800} = 2 \, (t + \tfrac{21}{40}) (t - \tfrac{1}{40}) > 0$, and in the third case $-2 t^2 - t - \tfrac{19}{800} = -2 \, (t + \tfrac{1}{40}) (t + \tfrac{19}{40}) > 0$. So $|t (2t+1)| \geq \tfrac{19}{800}$ in all cases, and $\big(\tfrac{19}{800}\big)^2 = \tfrac{361}{640000} > \tfrac{201}{400000}$.
+
+\emph{The edges.} Let $x$ be a configuration with $E(x) \leq \tfrac{13}{2}$ such that $|t_{ij}| \leq \tfrac{1}{40}$ or $|t_{ij} + \tfrac12| \leq \tfrac{1}{40}$ for all $i \neq j$. A pair $\{i, j\}$ is an \emph{edge} if $t_{ij} < -\tfrac14$. For an edge, $f(t_{ij}) \geq \tfrac{20}{61}$ and $t_{ij} \leq -\tfrac12 + \tfrac{1}{40}$; for every other pair, $f(t_{ij}) \geq \tfrac{20}{41}$ and $t_{ij} \leq \tfrac{1}{40}$ (\lean{pair\_count}). Let $k$ be the number of edges. Then
+$$
+\tfrac{13}{2} \geq E(x) \geq 15 \cdot \tfrac{20}{41} - \tfrac{400}{2501} \, k, \qquad 0 \leq \Big| \sum_i x_i \Big|^2 = 6 + 2 \sum_{i<j} t_{ij} \leq 6 + \tfrac{3}{4} - k .
+$$
+The first inequality gives $k \geq \tfrac{4087}{800} > 5$, the second one $k \leq \tfrac{27}{4} < 7$. Hence there are exactly six edges.
+
+\begin{theorem}[The graph lemma, (A9)]\label{thm:graph}
+Let $x_0, \dots, x_5 \in \Sph^3$ with $E(x) \leq \tfrac{13}{2}$ such that $|t_{ij}| \leq \tfrac{1}{40}$ or $|t_{ij} + \tfrac12| \leq \tfrac{1}{40}$ for all $i \neq j$. Then there is a relabelling $y = x \circ \sigma$ that satisfies the hypothesis of Theorem \ref{thm:localB}: $|\langle y_i, y_j \rangle + \tfrac12| \leq \tfrac{1}{40}$ for the pairs of $\{0, 1, 2\}$ and of $\{3, 4, 5\}$, and $|\langle y_i, y_j \rangle| \leq \tfrac{1}{40}$ for the other pairs.
+\end{theorem}
+
+This is the theorem \lean{nearB\_of\_graph} (\file{LeanCode/S3N6/Graph.lean}); the check of (C5) is its first hypothesis. The edges form a graph with six edges, which has one of the properties (G1), (G2), (G3) of Section \ref{sec:graphs}.
+
+\emph{The property} (G2) \emph{is contradictory} (\lean{k4\_contra}). The six inner products of four pairwise adjacent points are at most $-\tfrac{19}{40}$, so the square of the norm of the sum of the four points would be at most $4 - 12 \cdot \tfrac{19}{40} = -\tfrac{17}{10}$.
+
+\emph{The property} (G3) \emph{is contradictory} (\lean{h\_contra}). Let $\beta_{ij} = \tfrac{21}{40}$ for an edge and $\beta_{ij} = \tfrac{1}{40}$ for every other pair. Then $|t_{ij}| \leq \beta_{ij}$, and (G3) says that $\sum_{j \neq i, w} \beta_{ij} z_j < z_i$ for all $i \neq w$; in particular $z_i > 0$. By (A5)(ii) there are numbers $c_k$, not all zero, with $c_w = 0$ and $\sum_k c_k x_k = 0$. Let $i \neq w$ be a label for which $M = |c_i| / z_i$ is maximal; then $M > 0$. The inner product of the relation with $x_i$ is $c_i = - \sum_{k \neq i, w} c_k t_{ik}$, and
+$$
+|c_i| \leq \sum_{k \neq i, w} |c_k| \, \beta_{ik} \leq M \sum_{k \neq i, w} \beta_{ik} z_k < M z_i = |c_i| .
+$$
+This is the proof that a matrix which is strictly diagonally dominant with weights is invertible, applied to the Gram matrix of the five points other than $x_w$.
+
+\emph{Two triangles.} So the graph has the property (G1). The first side has three vertices, and a permutation $\sigma$ maps $\{0, 1, 2\}$ onto it (\lean{exists\_perm\_side}). Two distinct labels $i, j$ lie both in $\{0, 1, 2\}$ or both in $\{3, 4, 5\}$ if and only if $\{\sigma(i), \sigma(j)\}$ is an edge. For an edge the inner product lies within $\tfrac{1}{40}$ of $-\tfrac12$, since it is below $-\tfrac14$, and for every other pair it lies within $\tfrac{1}{40}$ of $0$.
+
+\subsection{Rigidity}\label{sec:rigidity}
+
+Let $y_0, \dots, y_5 \in \R^4$ have the inner products of the configuration $A$, that is, $\langle y_i, y_j \rangle = \langle a_i, a_j \rangle$ for all $i, j$. Then there is a linear isometry $U$ with $U a_i = y_i$ for all $i$ (\lean{congruent\_of\_gramA}), and the same holds for $B$ (\lean{congruent\_of\_gramB}); this is (A10). By (A5)(iii) it suffices that the points of $A$ and of $B$ span $\R^4$, and by (A5)(i) this follows from the inner products: for the points $a_0, a_2, a_3, a_4$ and the points $b_0, b_1, b_3, b_4$,
+\begin{align*}
+|c_0 a_0 + c_1 a_2 + c_2 a_3 + c_3 a_4|^2 &= c_0^2 + \tfrac13 \sum_{k=1}^{3} c_k^2 + \tfrac13 \sum_{1 \leq k < l \leq 3} (c_k - c_l)^2 , \\
+|c_0 b_0 + c_1 b_1 + c_2 b_3 + c_3 b_4|^2 &= \tfrac12 \sum_{k=0}^{3} c_k^2 + \tfrac12 (c_0 - c_1)^2 + \tfrac12 (c_2 - c_3)^2 ,
+\end{align*}
+which vanish for $c = 0$ only. In particular a configuration $y$ of points of $\Sph^3$ whose deviations from $A$, or from $B$, vanish is the image of this configuration under a linear isometry (\lean{congruent\_A\_of\_dev}, \lean{congruent\_B\_of\_dev}).
+
+\subsection{The end of the proof}\label{sec:end}
+
+Let $x$ be a configuration of six distinct points of $\Sph^3$ with $E(x) \leq \tfrac{13}{2}$. We show that $E(x) = \tfrac{13}{2}$ and that $x$ arises from $A$ or from $B$ by an orthogonal map and a relabelling (A11). By (C1), $t_{ij} < \tfrac{17}{50}$ for all $i \neq j$. By (A2) there is a relabelling $y = x \circ \sigma$ in which the pair $y_0, y_1$ has the smallest inner product $m$; it has the energy of $x$, and its inner products lie in $[m, \tfrac{17}{50}]$.
+
+\emph{The cell} III, $m \leq -\tfrac{99}{100}$ (\lean{caseIII}). By (C4) and $E(y) \leq \tfrac{13}{2}$, the deviations of $y$ from $A$ satisfy $\Delta_{01} + c_A + r_A < \tfrac{21}{13000}$. Since $0 \leq \Delta_{01} \leq \tfrac{1}{100}$, we have $p_A = \Delta_{01}^2 \leq \Delta_{01}$, hence $p_A + c_A + r_A \leq \tfrac{21}{13000} \leq \tfrac{9}{5000}$. Theorem \ref{thm:localA} gives $\tfrac{13}{2} + \tfrac{1}{50} (p_A + c_A + r_A) \leq E(y) \leq \tfrac{13}{2}$. So $E(y) = \tfrac{13}{2}$, all deviations vanish, and by (A10) $y$ is the image of $A$ under a linear isometry.
+
+\emph{The cells} II, $-\tfrac{99}{100} \leq m \leq -\tfrac{7}{10}$. Then $m$ lies in one of the four intervals $[\ell, r]$, and $\ell \leq m \leq \langle y_i, y_j \rangle \leq \tfrac{17}{50}$ for all $i \neq j$. By (C3), $E(y) > \tfrac{13}{2}$, a contradiction.
+
+\emph{The cell} I, $m \geq -\tfrac{7}{10}$ (\lean{caseI}). By (C2) and $E(y) \leq \tfrac{13}{2}$, the sum of the numbers $t^2 (2t + 1)^2$ over the inner products $t$ of $y$ is below $\tfrac{201}{400000}$, and so is each of them. By (A8) every inner product lies within $\tfrac{1}{40}$ of $0$ or of $-\tfrac12$. By Theorem \ref{thm:graph} a relabelling $y'$ of $y$ satisfies the hypothesis of Theorem \ref{thm:localB}, which gives $\tfrac{13}{2} + \tfrac{1}{200} (s_B + c_B) \leq E(y') = E(y) \leq \tfrac{13}{2}$. So $E(y) = \tfrac{13}{2}$, all deviations of $y'$ from $B$ vanish, and by (A10) $y'$ is the image of $B$ under a linear isometry.
+
+In both cases $x$ is a relabelling of the image of $A$ or of $B$ under a linear isometry, and $E(x) = \tfrac{13}{2}$. Hence every configuration has $E(x) \geq \tfrac{13}{2}$, and a configuration with $E(x) = \tfrac{13}{2}$ arises from $A$ or from $B$ by an orthogonal map and a relabelling. Conversely, a configuration that arises from $A$ or from $B$ in this way has the energy $\tfrac{13}{2}$ by (A1) and (A2). This is the theorem \lean{main\_of\_cells}. With (A1) it gives Theorem \ref{thm:harmonic6}: the theorem \lean{S3N6.harmonic6\_of\_cells}, which has the statements (C2) to (C5) as hypotheses, and with the theorems of the certificates it is \lean{N6A.harmonic6}.
+
+\section{The proof in Lean}\label{sec:lean}
+
+The proof of Theorem \ref{thm:harmonic6} in Lean has three parts.
+
+\emph{The library.} The files of \file{LeanCode/CAP/} contain, for every kind of certificate, a checker and its theorem of soundness. A checker is a function with values in \lean{Bool} that computes with natural numbers. Seven of these files were written for this proof. The files of \file{LeanCode/S3N6/} contain the statement of the theorem, the certificate of (C1), the checker of (C5), and the analytic statements (A1) to (A11). Table \ref{tab:files} lists the files.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}p{0.40\textwidth}p{0.55\textwidth}@{}}
+\toprule
+file & contents \\
+\midrule
+\file{S3N6/Statement.lean} & the theorem as a proposition, \lean{S3N6.Harmonic6} \\
+\file{S3N6/Separation.lean} & (C1) \\
+\file{S3N6/Basic.lean}, \file{S3N6/Linear.lean} & (A2) to (A5) \\
+\file{S3N6/LocalB.lean}, \file{S3N6/LocalA.lean} & (A6), (A7), with the instances of (A3) \\
+\file{S3N6/GraphKernel.lean}, \file{S3N6/Graph.lean} & the checker of (C5); the edges of (A8), and (A9) \\
+\file{S3N6/Configs.lean} & (A1), (A10) \\
+\file{S3N6/Claims.lean}, \file{S3N6/Main.lean} & the claims and the propositions of (C2) to (C4); the dichotomy of (A8); (A11) \\
+\midrule
+\file{CAP/Wsos/ExclKernel.lean}, \file{Excl.lean} & Theorem \ref{thm:typed}: the checks and \lean{typed\_boundX} \\
+\file{CAP/Wsos/EnergyX.lean} & Theorem \ref{thm:cert}: \lean{bound\_claimX}; the penalties \\
+\file{CAP/Subdivision/PairKernel.lean}, \file{PairSound.lean} & Section \ref{sec:subdivision}: the checker with two arrays and \lean{pair\_sound} \\
+\file{CAP/Wsos/TensorKernel.lean}, \file{Tensor.lean} & Section \ref{sec:subdivision}: the tests of the root for a triple type and \lean{tyHolds\_of\_pair} \\
+\midrule
+\file{Certificates/Cells/} & the six certificates of the cells \\
+\file{Certificates/Graph/G6.lean} & the table of (C5) and \lean{graph\_ok} \\
+\file{Certificates/Theorem/N6A.lean} & (C2) to (C4) and \lean{N6A.harmonic6} \\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{The files of the proof. The paths of the first two blocks are relative to \file{LeanCode/}.}\label{tab:files}
+\end{table}
+
+\emph{The certificates.} The folder \file{Certificates/Cells/} contains the $61$ modules of the six certificates, about $7.5$ MB of Lean source. The $16$ triple types of the six certificates have subdivision trees with $7411$ leaves with a multiplier and $726$ leaves ``out'', in $528$ parts; the tables \file{certificates.tsv} and \file{types.tsv} of the folder list the certificates and the trees. For the cell \lean{<c>}, which is one of \lean{I}, \lean{II0}, \lean{II1}, \lean{II2}, \lean{II3}, \lean{III}, the data module \lean{C<c>D} contains the data of Sections \ref{sec:typed} and \ref{sec:energy} with their checks, a module \lean{C<c>T<abc>} contains the tests of the root for the triple type $(a, b, c)$, and the modules \lean{C<c>T<abc>P<k>} contain the parts of its tree. The data are natural numbers, and a theorem about them has the form \lean{check data = true} and the proof \lean{by decide +kernel}: the kernel of Lean evaluates the checker. The statement module \lean{C<c>S} applies the theorems of soundness and contains the theorem \lean{bound} of Section \ref{sec:cells}. The module \file{Certificates/Graph/G6.lean} contains the table of the graphs and the theorem that the kernel accepts the check of (C5).
+
+\emph{The assembly.} The module \file{Certificates/Theorem/N6A.lean} proves the statements (C2) to (C4) from the theorems of the certificates and applies \lean{S3N6.harmonic6\_of\_cells}. It ends with the theorem \lean{N6A.harmonic6}, a proof of the proposition \lean{S3N6.Harmonic6}, and it tests that this theorem depends on the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound} only. No step uses \lean{native\_decide} or \lean{sorry}. Finally \file{Showcase_WithProofs.lean} restates the theorem with the definitions of \file{Showcase.lean}.
+
+The theorem does not depend on how the certificates were found: Lean proves it from the data that the modules contain.
+
+\end{document}

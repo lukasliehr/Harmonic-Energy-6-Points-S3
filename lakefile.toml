@@ -1,0 +1,41 @@
+name = "Harmonic6S3"
+version = "0.1.0"
+defaultTargets = ["S3N6", "Certificates", "Showcase", "Showcase_WithProofs"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "db584cd6d46c92f209a44c0f1c829460d327499d"
+
+# The statement of the main theorem, with Mathlib as its only import.
+[[lean_lib]]
+name = "Showcase"
+
+# The same statement with its proof, which imports the libraries below.
+[[lean_lib]]
+name = "Showcase_WithProofs"
+
+# The reader of large hexadecimal numerals (`hex% "…"`), an elaborator that is compiled to native code.
+# It only produces `Nat` literals; the kernel checks every statement about them.
+[[lean_lib]]
+name = "CAPNumeral"
+srcDir = "LeanCode"
+precompileModules = true
+
+# Checkers for the Lean kernel and their soundness theorems (general library).
+[[lean_lib]]
+name = "CAP"
+srcDir = "LeanCode"
+globs = ["CAP.+"]
+
+# The theorem for six points on the three-sphere: statement, separation, cells, local theorem, analytic part.
+[[lean_lib]]
+name = "S3N6"
+srcDir = "LeanCode"
+
+# The certificates: generated modules with exact data, checked by the kernel (`decide +kernel`).
+# Every Lean file below Certificates/ is a module of this library. A module is compiled with one thread.
+[[lean_lib]]
+name = "Certificates"
+globs = ["Certificates.+"]
+weakLeanArgs = ["-j1"]

@@ -1,0 +1,40 @@
+{
+ "name": "N6_I_pen1_50",
+ "sizes": [
+  6
+ ],
+ "K": 6,
+ "patterns": {
+  "0,0,0": {
+   "c": "178670581159/549755813888",
+   "proved": true,
+   "count": 20,
+   "cells": 7317,
+   "accepted": 3309,
+   "outside": 350,
+   "maxdepth": 31
+  }
+ },
+ "eta": 1e-07,
+ "identity_proved": true,
+ "cert_sha256": "2dd657f0e77cb8f4d5419ea54419e0fe2eb74077d9ec8febe525848a50320caf",
+ "intervals": {
+  "0-0": [
+   "-7/10",
+   "17/50"
+  ]
+ },
+ "pen": {
+  "0-0": [
+   "0",
+   "0",
+   "1/200",
+   "1/50",
+   "1/50"
+  ]
+ },
+ "Estar": "13/2",
+ "bound": "893352905795/137438953472",
+ "bound_float": 6.499997877072019,
+ "all_proved": true
+}
