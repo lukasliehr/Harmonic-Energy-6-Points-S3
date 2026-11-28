@@ -104,11 +104,8 @@ showcase files, run
 
 ```sh
 lake exe cache get
-LEAN_NUM_THREADS=8 lake build
+lake build
 ```
 
-`Showcase.lean` produces one expected `sorry` warning. `LEAN_NUM_THREADS` is the number of
-modules compiled at a time. With these settings, a complete build on Linux compiles the 134
-modules of this repository on top of Mathlib in a little over 2 minutes, which are 12 minutes of
-CPU time. The largest module needs 9 GB of memory, a machine with 32 GB suffices for eight
-modules at a time, and the `.lake` directory needs about 8 GB of disk space.
+`Showcase.lean` produces one expected `sorry` warning. The largest module needs about 9 GB of
+memory, and the `.lake` directory needs about 8 GB of disk space.
